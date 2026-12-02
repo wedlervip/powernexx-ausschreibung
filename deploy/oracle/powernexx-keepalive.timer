@@ -1,0 +1,11 @@
+[Unit]
+Description=Alle sechs Stunden ein Lebenszeichen
+
+[Timer]
+OnCalendar=*-*-* 00/6:00:00
+Timezone=Europe/Berlin
+Persistent=true
+Unit=powernexx-keepalive.service
+
+[Install]
+WantedBy=timers.target

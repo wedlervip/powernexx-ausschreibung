@@ -1,0 +1,4 @@
+# Domain in hPanel auf die VPS-IP zeigen, dann diesen Host eintragen.
+ausschreibung.example.de {
+  reverse_proxy 127.0.0.1:3000
+}

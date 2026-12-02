@@ -1,0 +1,12 @@
+[Unit]
+Description=Täglich TED-Import, Bund-Import und Fristen
+
+[Timer]
+OnCalendar=*-*-* 06:15:00
+Timezone=Europe/Berlin
+Persistent=true
+RandomizedDelaySec=10m
+Unit=powernexx-scheduler.service
+
+[Install]
+WantedBy=timers.target

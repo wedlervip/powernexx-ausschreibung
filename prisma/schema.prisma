@@ -1,0 +1,391 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Öffentliche Lieferausschreibung oder bekanntes Duplikat.
+model Tender {
+  id                    String    @id @default(cuid())
+  externalId            String
+  source                String
+  title                 String
+  buyer                 String    @default("")
+  buyerCountry          String    @default("")
+  buyerCity             String    @default("")
+  buyerPostcode         String    @default("")
+  description           String    @default("")
+  criteriaText          String    @default("")
+  energy                String    @default("UNBEKANNT")
+  publicationDate       DateTime?
+  deadline              DateTime?
+  deadlineTime          String    @default("")
+  questionsDeadline     DateTime?
+  participationDeadline DateTime?
+  bindingDays           Int?
+  performanceStart      DateTime?
+  performanceEnd        DateTime?
+  volumeGwh             Float?
+  volumeRaw             String    @default("")
+  deliveryPointCount    Int?
+  estimatedValueEur     Float?
+  cpvs                  String[]
+  procedureType         String    @default("")
+  procedureId           String    @default("")
+  noticeVersion         Int       @default(0)
+  noticeType            String    @default("")
+  formType              String    @default("")
+  documentUrls          String[]
+  submissionUrl         String    @default("")
+  noticeUrl             String    @default("")
+  nLots                 Int       @default(1)
+  status                String    @default("NEU")
+  fitScore              Int?
+  hardFail              Boolean   @default(false)
+  fitSummary            String    @default("")
+  fitDetail             Json?
+  included              Boolean   @default(true)
+  filterReason          String    @default("")
+  supersededByExternalId String   @default("")
+  greenShareRequired    Int?
+  newPlantsOnly         Boolean   @default(false)
+  contractLocked        Boolean   @default(false)
+  example               Boolean   @default(false)
+  contentHash           String    @default("")
+  raw                   Json?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  documents    TenderDocument[]
+  points       DeliveryPoint[]
+  requirements EligibilityRequirement[]
+  matches      EvidenceMatch[]
+  inquiries    Inquiry[]
+  offers       Offer[]
+  submissions  Submission[]
+  events       WatchEvent[]
+  runs         PipelineRun[]
+  fegBrief     FegBrief?
+
+  @@unique([source, externalId])
+  @@index([included, deadline])
+  @@index([procedureId])
+  @@index([fitScore])
+}
+
+model TenderDocument {
+  id          String   @id @default(cuid())
+  tenderId    String
+  tender      Tender   @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+  filename    String
+  mime        String   @default("application/octet-stream")
+  storagePath String
+  sourceUrl   String   @default("")
+  kind        String   @default("sonstiges")
+  bytes       Int      @default(0)
+  textExcerpt String   @default("")
+  parsed      Json?
+  portalId    String   @default("")
+  createdAt   DateTime @default(now())
+}
+
+model DeliveryPoint {
+  id              String  @id @default(cuid())
+  tenderId        String
+  tender          Tender  @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+  energy          String  @default("STROM")
+  name            String
+  street          String  @default("")
+  postcode        String  @default("")
+  city            String  @default("")
+  malo            String  @default("")
+  meterNumber     String  @default("")
+  annualKwh       Float?
+  voltageLevel    String  @default("")
+  loadProfile     String  @default("")
+  gridOperator    String  @default("")
+  currentSupplier String  @default("")
+  sourceFile      String  @default("")
+}
+
+model Supplier {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  name         String
+  maxGwhStrom  Float    @default(10)
+  maxGwhGas    Float    @default(10)
+  greenPower   Boolean  @default(true)
+  newPlants    Boolean  @default(false)
+  contactName  String   @default("")
+  email        String   @default("")
+  phone        String   @default("")
+  channel      String   @default("EMAIL")
+  legalForm    String   @default("")
+  registerId   String   @default("")
+  commissionNote String @default("")
+  active       Boolean  @default(true)
+  example      Boolean  @default(true)
+  notes        String   @default("")
+  createdAt    DateTime @default(now())
+  credentials  PortalCredential[]
+  evidence     EvidenceDocument[]
+  inquiries    Inquiry[]
+  matches      EvidenceMatch[]
+}
+
+model PortalCredential {
+  id           String   @id @default(cuid())
+  supplierId   String
+  supplier     Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  portalId     String
+  username     String
+  secretCipher String
+  secretIv     String
+  secretTag    String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([supplierId, portalId])
+}
+
+model EvidenceDocument {
+  id           String    @id @default(cuid())
+  supplierId   String
+  supplier     Supplier  @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  category     String
+  title        String
+  storagePath  String    @default("")
+  issuedAt     DateTime?
+  validUntil   DateTime?
+  maxAgeDays   Int?
+  reminderDays Int       @default(21)
+  notes        String    @default("")
+  createdAt    DateTime  @default(now())
+  matches      EvidenceMatch[]
+}
+
+model EligibilityRequirement {
+  id            String  @id @default(cuid())
+  tenderId      String
+  tender        Tender  @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+  category      String
+  title         String
+  detail        String  @default("")
+  mandatory     Boolean @default(true)
+  exclusionRisk Boolean @default(false)
+  snippet       String  @default("")
+  maxAgeDays    Int?
+  threshold     String  @default("")
+  matches       EvidenceMatch[]
+}
+
+model EvidenceMatch {
+  id            String   @id @default(cuid())
+  tenderId      String
+  tender        Tender   @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+  supplierId    String
+  supplier      Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  requirementId String
+  requirement   EligibilityRequirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+  evidenceId    String?
+  evidence      EvidenceDocument? @relation(fields: [evidenceId], references: [id])
+  status        String
+  note          String   @default("")
+  createdAt     DateTime @default(now())
+
+  @@unique([tenderId, supplierId, requirementId])
+}
+
+model Inquiry {
+  id               String   @id @default(cuid())
+  tenderId         String
+  tender           Tender   @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+  supplierId       String
+  supplier         Supplier @relation(fields: [supplierId], references: [id])
+  channel          String
+  status           String   @default("ENTWURF")
+  payload          Json
+  excelPath        String   @default("")
+  draftNote        String   @default("")
+  createdAt        DateTime @default(now())
+  offers           Offer[]
+}
+
+model Offer {
+  id                String    @id @default(cuid())
+  tenderId          String
+  tender            Tender    @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+  inquiryId         String?
+  inquiry           Inquiry?  @relation(fields: [inquiryId], references: [id])
+  supplierId        String
+  energy            String    @default("STROM")
+  workPriceCtKwh    Float?
+  basePriceEurMonth Float?
+  greenSharePct     Int?
+  bindingText       String    @default("")
+  deviations        String[]
+  filledSheetPath   String    @default("")
+  declarationsPath  String    @default("")
+  missingFields     Json?
+  createdAt         DateTime  @default(now())
+  submissions       Submission[]
+}
+
+model Submission {
+  id            String    @id @default(cuid())
+  tenderId      String
+  tender        Tender    @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+  offerId       String
+  offer         Offer     @relation(fields: [offerId], references: [id])
+  supplierId    String
+  portalId      String
+  status        String    @default("ENTWURF")
+  approvalToken String    @unique
+  summary       Json
+  notifiedAt    DateTime?
+  approvedAt    DateTime?
+  approvedBy    String    @default("")
+  rejectedAt    DateTime?
+  rejectReason  String    @default("")
+  submittedAt   DateTime?
+  submitResult  Json?
+  createdAt     DateTime  @default(now())
+}
+
+model WatchEvent {
+  id        String    @id @default(cuid())
+  tenderId  String?
+  tender    Tender?   @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+  kind      String
+  title     String
+  detail    String    @default("")
+  dueAt     DateTime?
+  severity  String    @default("info")
+  read      Boolean   @default(false)
+  payload   Json?
+  dedupeKey String    @default("")
+  createdAt DateTime  @default(now())
+
+  @@index([dedupeKey])
+  @@index([read, createdAt])
+}
+
+model AwardNotice {
+  id               String    @id @default(cuid())
+  externalId       String    @unique
+  title            String
+  buyer            String    @default("")
+  energy           String    @default("UNBEKANNT")
+  winner           String    @default("")
+  offerCount       Int?
+  valueEur         Float?
+  volumeGwh        Float?
+  years            Float?
+  ctPerKwh         Float?
+  performanceStart DateTime?
+  performanceEnd   DateTime?
+  publicationDate  DateTime?
+  noticeUrl        String    @default("")
+  example          Boolean   @default(false)
+  raw              Json?
+  createdAt        DateTime  @default(now())
+  leads            AcquisitionLead[]
+}
+
+model AcquisitionLead {
+  id             String       @id @default(cuid())
+  buyer          String
+  energy         String       @default("UNBEKANNT")
+  contractEnd    DateTime?
+  volumeGwh      Float?
+  winner         String       @default("")
+  awardValueEur  Float?
+  ctPerKwh       Float?
+  offerCount     Int?
+  sourceNoticeId String       @default("")
+  sourceUrl      String       @default("")
+  awardId        String?
+  award          AwardNotice? @relation(fields: [awardId], references: [id])
+  status         String       @default("OFFEN")
+  note           String       @default("")
+  example        Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+
+  @@index([contractEnd])
+}
+
+model WebhookEndpoint {
+  id        String   @id @default(cuid())
+  url       String
+  secret    String
+  events    String[]
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model WebhookDelivery {
+  id         String   @id @default(cuid())
+  endpointId String   @default("")
+  event      String
+  payload    Json
+  status     Int?
+  error      String   @default("")
+  createdAt  DateTime @default(now())
+}
+
+model Job {
+  id          String    @id @default(cuid())
+  type        String
+  payload     Json
+  status      String    @default("PENDING")
+  runAt       DateTime  @default(now())
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(3)
+  lastError   String    @default("")
+  result      Json?
+  lockedAt    DateTime?
+  finishedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([status, runAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  entity    String   @default("")
+  entityId  String   @default("")
+  detail    Json?
+  createdAt DateTime @default(now())
+}
+
+model AppSetting {
+  key   String @id
+  value Json
+}
+
+/// FEG-Entwurf und Fragenkatalog an Roman Velovov. Wird nie von selbst verschickt.
+model FegBrief {
+  id           String   @id @default(cuid())
+  tenderId     String   @unique
+  tender       Tender   @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+  inquiry      Json
+  catalog      Json
+  answers      Json?
+  status       String   @default("OFFEN")
+  emailSubject String   @default("")
+  emailBody    String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model PipelineRun {
+  id        String   @id @default(cuid())
+  tenderId  String
+  tender    Tender   @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+  steps     Json
+  createdAt DateTime @default(now())
+}

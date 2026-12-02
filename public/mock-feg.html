@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <title>Individualanfrage Strom & Gas</title>
+  <style>
+    body { margin: 0; background: #0e1726; color: #e8eef6; font-family: "Segoe UI", sans-serif; }
+    .modal { width: min(920px, calc(100% - 40px)); margin: 32px auto; background: #17304a; border-radius: 16px; padding: 22px 24px 28px; }
+    h1 { margin: 0; font-size: 22px; }
+    .sub { color: #b7c6d6; font-size: 13px; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0; font-size: 12px; color: #9fb2c6; }
+    .steps .on { color: #fff; font-weight: 700; }
+    label { display: block; font-size: 12px; color: #c5d3e2; margin: 10px 0 4px; }
+    input, textarea { width: 100%; box-sizing: border-box; background: #102338; color: white; border: 1px solid #3d5d7c; border-radius: 8px; padding: 8px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    button { background: #d7e6f5; color: #102338; border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 700; }
+    button[disabled] { opacity: 0.45; }
+    .banner { display: none; margin-top: 12px; background: #123d32; padding: 10px 12px; border-radius: 8px; }
+    pre { white-space: pre-wrap; background: #102338; padding: 8px; border-radius: 8px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body data-submitted="false">
+  <div class="modal">
+    <h1>Individualanfrage Strom & Gas</h1>
+    <p class="sub">Lokaler Nachbau für den Entwurf. Berater: Sven Wedler. Nichts davon erreicht den FEG-Workspace.</p>
+    <div class="steps">
+      <div class="on" data-step-label="1">1. Kunde</div>
+      <div data-step-label="2">2. Lieferstellen</div>
+      <div data-step-label="3">3. Angebotswünsche</div>
+      <div data-step-label="4">4. Prüfen & Absenden</div>
+    </div>
+    <section data-step="1">
+      <label>Firma</label>
+      <input data-field="firma" />
+      <label><input data-field="hausverwaltung" type="checkbox" /> Dies ist eine Hausverwaltung (abweichender Vertragspartner je Lieferstelle möglich)</label>
+      <div class="grid">
+        <div><label>Ansprechpartner</label><input data-field="ansprechpartner" /></div>
+        <div><label>Telefon</label><input data-field="telefon" /></div>
+        <div><label>E-Mail</label><input data-field="email" /></div>
+      </div>
+      <div class="grid">
+        <div><label>Branche</label><input data-field="branche" /></div>
+        <div><label>Rechtsform</label><input data-field="rechtsform" /></div>
+        <div><label>PLZ</label><input data-field="plz" /></div>
+      </div>
+      <label>Ort</label>
+      <input data-field="ort" />
+    </section>
+    <section data-step="2" class="hidden">
+      <label>Lieferstellen aus der Excel</label>
+      <pre data-field="lieferstellen"></pre>
+    </section>
+    <section data-step="3" class="hidden">
+      <div class="grid">
+        <div><label>Lieferbeginn</label><input data-field="lieferbeginn" /></div>
+        <div><label>Lieferende</label><input data-field="lieferende" /></div>
+        <div><label>Laufzeit Monate</label><input data-field="laufzeit" /></div>
+      </div>
+      <div class="grid">
+        <div><label>Grünstrom %</label><input data-field="gruenstrom" /></div>
+        <div><label>Bindefrist</label><input data-field="bindefrist" /></div>
+        <div><label>Preisart</label><input data-field="preisart" /></div>
+      </div>
+      <label>Bemerkung an den Lieferanten, inklusive fehlender Nachweise</label>
+      <textarea data-field="bemerkung"></textarea>
+    </section>
+    <section data-step="4" class="hidden">
+      <p>Prüfe den Entwurf. Die verbindliche Anfrage an FEG wird hier nicht ausgelöst.</p>
+      <div id="summary"></div>
+      <p>
+        <button type="button" data-action="save-draft">Als Entwurf speichern</button>
+        <button type="button" data-action="submit" disabled>Verbindlich absenden</button>
+      </p>
+      <div class="banner" id="banner">Entwurf gespeichert. Nicht abgesendet.</div>
+    </section>
+    <p><button type="button" data-action="next">Weiter</button></p>
+  </div>
+  <script>
+    let step = 1;
+    function show(n) {
+      step = n;
+      document.querySelectorAll("[data-step]").forEach((el) => el.classList.toggle("hidden", el.getAttribute("data-step") !== String(n)));
+      document.querySelectorAll("[data-step-label]").forEach((el) => el.classList.toggle("on", el.getAttribute("data-step-label") === String(n)));
+      if (n === 4) {
+        const firma = document.querySelector("[data-field=firma]").value;
+        const bemerkung = document.querySelector("[data-field=bemerkung]").value;
+        document.getElementById("summary").textContent = firma + " — " + bemerkung;
+      }
+    }
+    document.querySelector("[data-action=next]").addEventListener("click", () => show(Math.min(4, step + 1)));
+    document.querySelector("[data-action=save-draft]").addEventListener("click", () => {
+      document.getElementById("banner").style.display = "block";
+      document.body.setAttribute("data-state", "draft");
+      document.body.setAttribute("data-submitted", "false");
+    });
+  </script>
+</body>
+</html>

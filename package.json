@@ -1,0 +1,53 @@
+{
+  "name": "powernexx-ausschreibung",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Eigenständiges Werkzeug für öffentliche Strom- und Gas-Lieferausschreibungen von PowerNexx.",
+  "scripts": {
+    "dev": "concurrently -n web,worker -c blue,green \"next dev --hostname 0.0.0.0 --port 3000\" \"tsx scripts/worker.ts\"",
+    "dev:web": "next dev --hostname 0.0.0.0 --port 3000",
+    "worker": "tsx scripts/worker.ts",
+    "build": "next build",
+    "start": "concurrently -n web,worker -c blue,green \"next start --hostname 127.0.0.1 --port 3000\" \"tsx scripts/worker.ts\"",
+    "start:web": "next start --hostname 127.0.0.1 --port 3000",
+    "scheduler": "tsx scripts/scheduler-daily.ts",
+    "setup": "prisma generate && prisma db push && tsx prisma/seed.ts",
+    "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts",
+    "import:ted": "tsx scripts/import-ted.ts",
+    "prepare:feg": "tsx scripts/prepare-briefs.ts",
+    "import:bund": "tsx scripts/import-bund.ts",
+    "demo": "tsx scripts/demo-pipeline.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit --pretty false"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "exceljs": "^4.4.0",
+    "jszip": "^3.10.1",
+    "mammoth": "^1.11.0",
+    "next": "^15.5.6",
+    "nodemailer": "^7.0.11",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^4.10.38",
+    "playwright": "^1.56.1",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/jszip": "^3.4.1",
+    "@types/node": "^22.19.1",
+    "@types/nodemailer": "^7.0.4",
+    "@types/react": "^19.1.16",
+    "@types/react-dom": "^19.1.9",
+    "concurrently": "^9.2.1",
+    "prisma": "^6.19.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

@@ -1,0 +1,399 @@
+{
+  "stand": "2026-12-02T07:18:57+01:00",
+  "timezone": "Europe/Berlin",
+  "heute": "2026-12-02",
+  "ted_queries": {
+    "cpv_core_angebotsfrist": {
+      "query": "buyer-country=DEU AND form-type=competition AND classification-cpv IN (09310000 09123000 09300000 65300000 09120000 65310000 65200000) AND deadline-receipt-tender-date-lot>=20261202",
+      "total": 40,
+      "note": "Hauptabfrage für offene Verfahren (Auftragsbekanntmachung / form-type=competition) mit Angebotsfrist ab 02.12.2026. Funktioniert anonym per POST https://api.ted.europa.eu/v3/notices/search."
+    },
+    "cpv_core_teilnahmefrist": {
+      "query": "buyer-country=DEU AND form-type=competition AND classification-cpv IN (09310000 09123000 09300000 65300000 09120000 65310000 65200000) AND deadline-receipt-request-date-lot>=20261202",
+      "total": 39,
+      "note": "Ergänzung für nichtoffene Verfahren, Verhandlungsverfahren und dynamische Beschaffungssysteme, die statt einer Angebotsfrist eine Teilnahmefrist (deadline-receipt-request-date-lot) haben. Ohne diese Abfrage fehlen u. a. Grünstadt, Manching, Henneberg-Kliniken, Hamburg, Illertissen und die DBS-Systeme."
+    },
+    "cpv_broad": {
+      "query": "buyer-country=DEU AND form-type=competition AND classification-cpv IN (09* 65*) AND deadline-receipt-tender-date-lot>=20261202",
+      "total": 52,
+      "note": "Breitere CPV-Wildcard. Liefert zusätzlich Bau-/Anlagenthemen (PV, Biomassekessel usw.), die anschließend als Nicht-Lieferausschreibungen herausgefiltert wurden."
+    }
+  },
+  "count_open_supply": 45,
+  "ids": [
+    {
+      "id": "824899-2026",
+      "source": "TED",
+      "title": "Stromlieferung und Energiemanagement 2027",
+      "buyer": "HDP Gesellschaft für ganzheitliche Datenverarbeitung mbH",
+      "deadline": "2026-12-02",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/824899-2026"
+    },
+    {
+      "id": "766127-2026",
+      "source": "TED",
+      "title": "Lieferung von Strom für die Abnahmestellen der Mittelstadt Völklingen",
+      "buyer": "Stadt Völklingen",
+      "deadline": "2026-12-02",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/766127-2026"
+    },
+    {
+      "id": "682286-2026",
+      "source": "TED",
+      "title": "Gaslieferung 2028-2030",
+      "buyer": "Klinikum Fürth",
+      "deadline": "2026-12-03",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/682286-2026"
+    },
+    {
+      "id": "760908-2026",
+      "source": "TED",
+      "title": "Stromlieferung",
+      "buyer": "Jobcenter Dortmund",
+      "deadline": "2026-12-03",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/760908-2026"
+    },
+    {
+      "id": "682093-2026",
+      "source": "TED",
+      "title": "Stromlieferung 2028-2030",
+      "buyer": "Klinikum Fürth",
+      "deadline": "2026-12-03",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/682093-2026"
+    },
+    {
+      "id": "bund-heiligengrabe-263011",
+      "source": "service.bund.de",
+      "title": "Rahmenvertrag Gaslieferung",
+      "buyer": "Heiligengrabe",
+      "deadline": "2026-12-03",
+      "notice_link": "https://www.service.bund.de/IMPORTE/Ausschreibungen/vmp-bb/2026/11/263011.html"
+    },
+    {
+      "id": "bund-daun-d0bd775c",
+      "source": "service.bund.de",
+      "title": "Erdgasliefervertrag 2027 in der Verbandsgemeinde Daun",
+      "buyer": "Verbandsgemeindeverwaltung Daun",
+      "deadline": "2026-12-03",
+      "notice_link": "https://www.service.bund.de/IMPORTE/Ausschreibungen/healyhudson/2026/11/d0bd775c-d7b2-497a-bdee-b29a0da65bc4.html"
+    },
+    {
+      "id": "764383-2026",
+      "source": "TED",
+      "title": "Strom Spotmarktbeschaffung Jahr 2027 ff",
+      "buyer": "Zweckverband Bodensee-Wasserversorgung",
+      "deadline": "2026-12-04",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/764383-2026"
+    },
+    {
+      "id": "766506-2026",
+      "source": "TED",
+      "title": "Stromausschreibung Henneberg-Kliniken Management Gesellschaft mbH für das Jahr 2028",
+      "buyer": "Henneberg-Kliniken Management Gesellschaft mbH",
+      "deadline": "2026-12-04",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/766506-2026"
+    },
+    {
+      "id": "765781-2026",
+      "source": "TED",
+      "title": "Stromausschreibung Henneberg-Kliniken Management Gesellschaft mbH für das Jahr 2029",
+      "buyer": "Henneberg-Kliniken Management Gesellschaft mbH",
+      "deadline": "2026-12-04",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/765781-2026"
+    },
+    {
+      "id": "797216-2026",
+      "source": "TED",
+      "title": "Gaslieferung für die Lieferjahre 2027/2028",
+      "buyer": "Polizeipräsidium Oberpfalz",
+      "deadline": "2026-12-07",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/797216-2026"
+    },
+    {
+      "id": "771906-2026",
+      "source": "TED",
+      "title": "Lieferung von Gas für die Verbrauchsstellen der Stadt Völklingen",
+      "buyer": "Stadt Völklingen",
+      "deadline": "2026-12-07",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/771906-2026"
+    },
+    {
+      "id": "768049-2026",
+      "source": "TED",
+      "title": "Gasausschreibung Markt Manching",
+      "buyer": "Markt Manching",
+      "deadline": "2026-12-07",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/768049-2026"
+    },
+    {
+      "id": "771236-2026",
+      "source": "TED",
+      "title": "Stromausschreibung Markt Manching",
+      "buyer": "Markt Manching",
+      "deadline": "2026-12-07",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/771236-2026"
+    },
+    {
+      "id": "834161-2026",
+      "source": "TED",
+      "title": "Lieferung von Erdgas",
+      "buyer": "Kreiskrankenhaus Grünstadt",
+      "deadline": "2026-12-08",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/834161-2026"
+    },
+    {
+      "id": "833185-2026",
+      "source": "TED",
+      "title": "Lieferung von Strom",
+      "buyer": "Kreiskrankenhaus Grünstadt",
+      "deadline": "2026-12-08",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/833185-2026"
+    },
+    {
+      "id": "821598-2026",
+      "source": "TED",
+      "title": "Lieferung von Strom aus erneuerbaren Energien für die amtsangehörigen Gemeinden des Amtes Friedland 2027–2028",
+      "buyer": "Stadt Friedland",
+      "deadline": "2026-12-09",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/821598-2026"
+    },
+    {
+      "id": "bund-calbe-strom-E6511112026",
+      "source": "service.bund.de",
+      "title": "Lieferung Elektroenergie",
+      "buyer": "Stadt Calbe (Saale)",
+      "deadline": "2026-12-10",
+      "notice_link": "https://www.service.bund.de/IMPORTE/Ausschreibungen/evergabede/2026/11/7094080.html"
+    },
+    {
+      "id": "bund-calbe-gas-L65121126G",
+      "source": "service.bund.de",
+      "title": "Lieferung Erdgas (01.01.2027–31.12.2027)",
+      "buyer": "Stadt Calbe (Saale)",
+      "deadline": "2026-12-10",
+      "notice_link": "https://www.service.bund.de/IMPORTE/Ausschreibungen/evergabede/2026/11/7095375.html"
+    },
+    {
+      "id": "bund-calbe-gas-L65111126G",
+      "source": "service.bund.de",
+      "title": "Lieferung Erdgas (01.01.2027–31.12.2028)",
+      "buyer": "Stadt Calbe (Saale)",
+      "deadline": "2026-12-10",
+      "notice_link": "https://www.service.bund.de/IMPORTE/Ausschreibungen/evergabede/2026/11/7094128.html"
+    },
+    {
+      "id": "798651-2026",
+      "source": "TED",
+      "title": "Erdgaslieferung an Ausschreibungsmeinschaft Amt Auenland LZ 01.02.27 bis 01.01.2030",
+      "buyer": "Ausschreibungsgemeinschaft Amt Auenland Südholstein",
+      "deadline": "2026-12-10",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/798651-2026"
+    },
+    {
+      "id": "798912-2026",
+      "source": "TED",
+      "title": "Stromlieferung an Ausschreibungsmeinschaft Amt Auenland LZ 01.02.27 bis 31.12.29",
+      "buyer": "Ausschreibungsgemeinschaft Amt Auenland Südholstein",
+      "deadline": "2026-12-10",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/798912-2026"
+    },
+    {
+      "id": "785468-2026",
+      "source": "TED",
+      "title": "Ökostromlieferung - WIRO Wohnen in Rostock Wohnungsgesellschaft mbH",
+      "buyer": "WIRO Wohnen in Rostock Wohnungsgesellschaft mbH",
+      "deadline": "2026-12-14",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/785468-2026"
+    },
+    {
+      "id": "796382-2026",
+      "source": "TED",
+      "title": "Residualstrom PV Lingen",
+      "buyer": "Norddeutscher Rundfunk",
+      "deadline": "2026-12-14",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/796382-2026"
+    },
+    {
+      "id": "813995-2026",
+      "source": "TED",
+      "title": "Stromausschreibung Zweckverband zur Wasserversorgung der Prönsdorfer Gruppe",
+      "buyer": "Zweckverband zur Wasserversorgung der Prönsdorfer Gruppe",
+      "deadline": "2026-12-14",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/813995-2026"
+    },
+    {
+      "id": "791415-2026",
+      "source": "TED",
+      "title": "Stromlieferung inkl. Netznutzung",
+      "buyer": "Magistrat der Stadt Kassel",
+      "deadline": "2026-12-15",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/791415-2026"
+    },
+    {
+      "id": "799428-2026",
+      "source": "TED",
+      "title": "Lieferung von Erdgas für die Gemeinde Perl",
+      "buyer": "Gemeinde Perl",
+      "deadline": "2026-12-15",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/799428-2026"
+    },
+    {
+      "id": "797106-2026",
+      "source": "TED",
+      "title": "Lieferung von elektrischer Energie für die Gemeinde Perl",
+      "buyer": "Gemeinde Perl",
+      "deadline": "2026-12-15",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/797106-2026"
+    },
+    {
+      "id": "798854-2026",
+      "source": "TED",
+      "title": "Lieferung von Erdgas für die Gemeinde Überherrn",
+      "buyer": "Gemeinde Überherrn",
+      "deadline": "2026-12-15",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/798854-2026"
+    },
+    {
+      "id": "797421-2026",
+      "source": "TED",
+      "title": "Lieferung von elektrischer Energie für die Gemeinde Überherrn",
+      "buyer": "Gemeinde Überherrn",
+      "deadline": "2026-12-15",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/797421-2026"
+    },
+    {
+      "id": "815836-2026",
+      "source": "TED",
+      "title": "Gaslieferungsvertrag für die Liegenschaften der Samtgemeinde Rodenberg",
+      "buyer": "Landkreis Schaumburg (für die Samtgemeinde Rodenberg)",
+      "deadline": "2026-12-16",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/815836-2026"
+    },
+    {
+      "id": "803603-2026",
+      "source": "TED",
+      "title": "Ausschreibung Strom und Gas_KBR_2027",
+      "buyer": "Klinikum Bremerhaven-Reinkenheide gGmbH",
+      "deadline": "2026-12-16",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/803603-2026"
+    },
+    {
+      "id": "812673-2026",
+      "source": "TED",
+      "title": "Erdgasbelieferung",
+      "buyer": "Krankenhaus GmbH Landkreis Weilheim-Schongau",
+      "deadline": "2026-12-16",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/812673-2026"
+    },
+    {
+      "id": "803738-2026",
+      "source": "TED",
+      "title": "Gegenstand der Ausschreibung ist die Lieferung von Strom im Lieferjahr 2027 an die in der Leistungsbeschreibung aufgeführten Abnahmestellen\ndes Landkreises Rhön-Grabfeld",
+      "buyer": "Landkreis Rhön-Grabfeld",
+      "deadline": "2026-12-17",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/803738-2026"
+    },
+    {
+      "id": "bund-duderstadt-D463494834",
+      "source": "service.bund.de",
+      "title": "Stromausschreibung (Stadt Duderstadt)",
+      "buyer": "KWL mbH (Stadt Duderstadt)",
+      "deadline": "2026-12-17",
+      "notice_link": "https://www.service.bund.de/IMPORTE/Ausschreibungen/bi-medien-prod/2026/11/D463494834.html"
+    },
+    {
+      "id": "811027-2026",
+      "source": "TED",
+      "title": "Lieferung von Erdgas für die Dienststellen der Freien und Hansestadt Hamburg sowie einbezogener Institutionen",
+      "buyer": "Freie und Hansestadt Hamburg (BVC Behörde für Finanzen und Bezirke)",
+      "deadline": "2026-12-21",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/811027-2026"
+    },
+    {
+      "id": "805513-2026",
+      "source": "TED",
+      "title": "Gasausschreibung Stadt Illertissen Lieferzeitraum 01.02.2027 - 31.12.2027",
+      "buyer": "Stadt Illertissen",
+      "deadline": "2026-12-21",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/805513-2026"
+    },
+    {
+      "id": "157560-2026",
+      "source": "TED",
+      "title": "Dynamisches Beschaffungssystem (DBS) für Ökostromlieferungen ab 2025 für die Stadt Wolfsburg",
+      "buyer": "Stadt Wolfsburg",
+      "deadline": "2027-04-22",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/157560-2026"
+    },
+    {
+      "id": "74089-2026",
+      "source": "TED",
+      "title": "Dynamisches Beschaffungssystem für Erdgaslieferungen ab 2025 für öffentliche Auftraggeber in Baden-Württemberg",
+      "buyer": "Gt-service Dienstleistungs GmbH des Gemeindetags Baden-Württemberg namens u. i. A. der Teilnehmer",
+      "deadline": "2027-05-07",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/74089-2026"
+    },
+    {
+      "id": "73510-2026",
+      "source": "TED",
+      "title": "Dynamisches Beschaffungssystem für Stromlieferungen ab 2025 für öffentliche Auftraggeber in Baden-Württemberg",
+      "buyer": "Gt-service Dienstleistungs GmbH des Gemeindetags Baden-Württemberg namens u. i. A. der Teilnehmer",
+      "deadline": "2027-05-07",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/73510-2026"
+    },
+    {
+      "id": "535825-2026",
+      "source": "TED",
+      "title": "Dynamisches Beschaffungssystem (DBS) für Stromlieferungen der Verbandsgemeinde Birkenfeld",
+      "buyer": "Verbandsgemeinde Birkenfeld",
+      "deadline": "2027-08-03",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/535825-2026"
+    },
+    {
+      "id": "735770-2026",
+      "source": "TED",
+      "title": "DBS 01 Strom Schleswig-Holstein ab 2026",
+      "buyer": "GeKom - Gesellschaft für Kommunalberatung und Kommunalentwicklung mbH",
+      "deadline": "2028-11-06",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/735770-2026"
+    },
+    {
+      "id": "730876-2026",
+      "source": "TED",
+      "title": "DBS 02 Erdgas Schleswig-Holstein ab 2026",
+      "buyer": "GeKom - Gesellschaft für Kommunalberatung und Kommunalentwicklung mbH",
+      "deadline": "2028-11-06",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/730876-2026"
+    },
+    {
+      "id": "225510-2025",
+      "source": "TED",
+      "title": "MHH - Dynamisches Beschaffungssystem - Lieferung elektrischer Energie (Fahrplanlieferung) - VV 2025/750/7960",
+      "buyer": "Medizinische Hochschule Hannover",
+      "deadline": "2029-05-04",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/225510-2025"
+    },
+    {
+      "id": "627138-2026",
+      "source": "TED",
+      "title": "Dynamisches Beschaffungssystems für die Energieversorgung (Gas und Ökostrom)",
+      "buyer": "JEN Jülicher Entsorgungsgesellschaft für Nuklearanlagen mbH",
+      "deadline": "2031-09-10",
+      "notice_link": "https://ted.europa.eu/de/notice/-/detail/627138-2026"
+    }
+  ],
+  "superseded_ids": [
+    {
+      "id": "818800-2026",
+      "replaced_by": "821598-2026"
+    },
+    {
+      "id": "780583-2026",
+      "replaced_by": "798651-2026"
+    },
+    {
+      "id": "782338-2026",
+      "replaced_by": "798912-2026"
+    }
+  ]
+}
