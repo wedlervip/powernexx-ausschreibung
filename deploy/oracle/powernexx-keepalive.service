@@ -1,0 +1,8 @@
+[Unit]
+Description=PowerNexx Keepalive gegen Oracle-Idle-Reclaim
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/powernexx-keepalive
+User=root
+NoNewPrivileges=true

@@ -1,0 +1,8 @@
+[Unit]
+Description=PowerNexx Postgres-Sicherung
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/powernexx-backup
+User=root
+NoNewPrivileges=true

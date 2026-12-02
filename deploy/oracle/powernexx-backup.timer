@@ -1,0 +1,11 @@
+[Unit]
+Description=Tägliches pg_dump
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Timezone=Europe/Berlin
+Persistent=true
+Unit=powernexx-backup.service
+
+[Install]
+WantedBy=timers.target

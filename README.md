@@ -89,21 +89,85 @@ Nach dem Seed gibt es „Stromlieferung Stadt Musterstadt 2027–2028“ mit Lie
 - Drei Lieferanten im Seed sind Beispiele, nicht die 24 Partner.
 - Es gibt keine Benutzerkonten. Für einen Server `API_KEY` und `APP_PASSWORD` setzen oder den Dienst nur im Netz der Kanzlei erreichbar machen.
 
-## Deploy
+## Deploy auf Oracle Cloud Free Tier
 
-Bevorzugt ein Hostinger-VPS in der EU (hPanel, VPS, Ubuntu 24.04). Oracle Cloud Free Tier geht als Alternative. Beides installiert Postgres auf der Maschine. Supabase bleibt möglich, wenn `DATABASE_URL` auf den direkten Host (Port 5432) zeigt.
+Der Betrieb läuft auf einer Always-Free-Instanz Ampere A1 in Frankfurt. Ubuntu 24.04, ARM64, Postgres auf derselben Maschine, Node 22, Caddy mit HTTPS, sobald du eine Domain einträgst.
 
-Auf dem VPS, nachdem das Repo unter `/opt/powernexx-ausschreibung` liegt:
+### 1. Konto und Region
+
+Lege auf [cloud.oracle.com](https://cloud.oracle.com) ein kostenloses Konto an. Die Heimatregion wählst du beim Anlegen: **Germany Central (Frankfurt)**. Die Region lässt sich danach nicht mehr ändern. Always Free muss für das Konto aktiv sein.
+
+### 2. Netz
+
+Im VCN brauchst du ein öffentliches Subnetz und ein Internet-Gateway. In der Security List der Subnetz öffnest du eingehend:
+
+- TCP 22 nur von deiner eigenen IP
+- TCP 80 und TCP 443 von `0.0.0.0/0`
+
+Die Instanz hat zusätzlich eine lokale iptables-Firewall. `deploy/oracle/firewall.sh` öffnet dort dieselben drei Ports und speichert die Regeln.
+
+### 3. SSH-Schlüssel
+
+Auf deinem Rechner:
 
 ```bash
-sudo bash deploy/hostinger/setup.sh
+ssh-keygen -t ed25519 -f ~/.ssh/powernexx -C "powernexx-oracle"
 ```
 
-Das Skript installiert Node 22, Postgres, Caddy und den systemd-Dienst. Danach `/etc/powernexx-ausschreibung.env` prüfen: `DATABASE_URL`, `CREDENTIALS_KEY`, `APP_PASSWORD`, `API_KEY` und `FEG_PASSWORD`. Das FEG-Passwort trägst du nur in diese Datei ein (`chmod 640`, Gruppe `powernexx`). `deploy/hostinger/Caddyfile` zeigt die Domain. Danach `systemctl restart powernexx-web`.
+Den Inhalt von `~/.ssh/powernexx.pub` lädst du im Instanz-Formular hoch. Den privaten Schlüssel lässt du bei dir.
 
-Oracle Cloud Free Tier nutzt dasselbe Skript über `sudo bash deploy/oracle/setup.sh`. Zusätzlich in der Security-List und in der lokalen iptables-Firewall die Ports 80 und 443 freigeben.
+### 4. Instanz
 
-`npm run start` fährt Web und Worker zusammen. Tägliche Sicherung mit `pg_dump`. Die Anwendung schreibt keine Klartext-Passwörter ins Journal.
+Compute, Instanz erstellen:
+
+- Image: Ubuntu 24.04
+- Shape: VM.Standard.A1.Flex (Ampere), 2 OCPU und 12 GB RAM. Bis 4 OCPU und 24 GB, wenn das Always-Free-Kontingent noch frei ist
+- Boot-Volume etwa 50 GB
+- Öffentliche IPv4-Adresse
+- Cloud-init: den Inhalt von `deploy/oracle/cloud-init.yaml` ins Feld User data. Dort stehen keine Passwörter
+
+### 5. Einloggen und Secrets
+
+```bash
+ssh -i ~/.ssh/powernexx ubuntu@DEINE_IP
+sudo nano /etc/powernexx-ausschreibung.env
+```
+
+Das erste Setup legt die Datei an, wenn Cloud-init durchgelaufen ist. Trag nur hier ein, nie ins Git:
+
+- `FEG_PASSWORD`
+- `CREDENTIALS_KEY` (steht schon als Zufallswert drin, du kannst ihn lassen)
+- `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, wenn Freigabe-Mails raus sollen
+- `CADDY_DOMAIN` und `ACME_EMAIL`, sobald die Domain auf die öffentliche IP zeigt
+
+`APP_USER` ist `powernexx`. `APP_PASSWORD` hat das Skript erzeugt. Du liest es einmal mit `sudo grep '^APP_PASSWORD=' /etc/powernexx-ausschreibung.env`. Die Datei bleibt `chmod 640` und gehört `root:powernexx`.
+
+Danach:
+
+```bash
+sudo bash /opt/powernexx-ausschreibung/deploy/oracle/setup.sh
+```
+
+Das Skript ist mehrfach ausführbar. Es richtet Swap (4 GB), Node 22, Postgres, Playwright Chromium für ARM64, Caddy und die Dienste ein.
+
+### 6. Was danach läuft
+
+- `powernexx-web`: die Anwendung nur auf `127.0.0.1:3000`, davor Caddy
+- `powernexx-scheduler.timer`: täglich 06:15 Uhr Berlin, TED-Import, service.bund.de, Fristen und Nachweis-Erinnerungen
+- `powernexx-backup.timer`: täglich 03:30 Uhr Berlin, `pg_dump`, 14 Tage unter `/var/backups/powernexx`
+- `powernexx-keepalive.timer`: alle sechs Stunden ein Lebenszeichen. Oracle kann Always-Free-Instanzen zurücknehmen, die lange still liegen. Der Timer senkt das Risiko, er ist keine Garantie
+
+Ohne `CADDY_DOMAIN` spricht Caddy nur HTTP auf Port 80. Mit Domain holt Caddy das Zertifikat und spricht HTTPS.
+
+Im Browser meldest du dich mit Basic Auth an (`powernexx` und das `APP_PASSWORD`). Prüfen auf der Instanz:
+
+```bash
+systemctl status powernexx-web
+systemctl list-timers 'powernexx-*'
+curl -fsS http://127.0.0.1:3000/api/health
+```
+
+Unter `deploy/hostinger/` liegen ältere Skripte. Der gewählte Weg ist Oracle.
 
 ## Tests
 

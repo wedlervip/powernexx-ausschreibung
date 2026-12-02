@@ -1,0 +1,13 @@
+#cloud-config
+# Oracle Cloud, Ubuntu 24.04, Ampere A1.
+# Keine Passwörter hier eintragen. Cloud-init liegt in den Instanz-Metadaten und ist kein Secret-Speicher.
+# Den SSH-Key lädst du im Formular der Instanz hoch. Oracle legt ihn für den Benutzer ubuntu an.
+package_update: true
+package_upgrade: false
+packages:
+  - git
+  - curl
+  - ca-certificates
+runcmd:
+  - [bash, -lc, "if [ ! -d /opt/powernexx-ausschreibung/.git ]; then git clone --depth 1 https://github.com/wedlervip/powernexx-ausschreibung.git /opt/powernexx-ausschreibung; fi"]
+  - [bash, /opt/powernexx-ausschreibung/deploy/oracle/setup.sh]

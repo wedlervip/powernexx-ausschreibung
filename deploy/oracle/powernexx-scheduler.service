@@ -1,0 +1,11 @@
+[Unit]
+Description=PowerNexx täglicher Import und Fristen
+After=network.target postgresql.service powernexx-web.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/powernexx-ausschreibung
+EnvironmentFile=/etc/powernexx-ausschreibung.env
+ExecStart=/usr/bin/npm run scheduler --silent
+User=powernexx
+NoNewPrivileges=true
