@@ -1,0 +1,13 @@
+[Unit]
+Description=PowerNexx Ausschreibung Web
+After=network.target postgresql.service
+
+[Service]
+WorkingDirectory=/opt/powernexx-ausschreibung
+EnvironmentFile=/etc/powernexx-ausschreibung.env
+ExecStart=/usr/bin/npm run start --silent
+Restart=on-failure
+User=powernexx
+
+[Install]
+WantedBy=multi-user.target

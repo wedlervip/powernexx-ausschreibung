@@ -1,0 +1,14 @@
+node_modules
+.next
+.env
+.env.local
+data/storage
+data/demo/*.xlsx
+data/demo/*.pdf
+data/demo/*.docx
+data/demo/*.csv
+*.log
+playwright-report
+test-results
+tsconfig.tsbuildinfo
+.DS_Store
