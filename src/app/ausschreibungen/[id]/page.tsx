@@ -7,6 +7,9 @@ import { formatDate, formatGwh, formatNumber } from "@/lib/format";
 import { contractRiskSentences } from "@/lib/eligibility/extract";
 import { STATUS_LABEL } from "@/lib/eligibility/catalog";
 import { PROCEDURE, scoreClass } from "@/lib/ui";
+import { CatalogForm } from "@/components/catalog-form";
+import { FEG_CONTACT } from "@/lib/company";
+import type { CatalogAnswers } from "@/lib/feg/catalog";
 
 export default async function DetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -20,9 +23,12 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
       offers: { orderBy: { createdAt: "desc" }, take: 1 },
       submissions: { orderBy: { createdAt: "desc" }, take: 1 },
       runs: { orderBy: { createdAt: "desc" }, take: 1 },
+      fegBrief: true,
     },
   });
   if (!tender) notFound();
+  const partner = await prisma.supplier.findMany({ where: { active: true }, orderBy: { name: "asc" } });
+  const answers = (tender.fegBrief?.answers as CatalogAnswers | null) ?? null;
   const suppliers = [...new Set(tender.requirements.flatMap((req) => req.matches.map((m) => m.supplier.name)))];
   const risks = contractRiskSentences(`${tender.description}\n${tender.criteriaText}`);
   const fit = tender.fitDetail as { suppliers?: { name: string; score: number; hardFail: boolean; summary: string }[] } | null;
@@ -95,6 +101,21 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
             {(fit?.suppliers ?? []).map((item) => (
               <p key={item.name}><strong>{item.name}</strong> <span className={scoreClass(item.score, item.hardFail)}>{item.hardFail ? "nicht erfüllbar" : item.score}</span><br /><span className="muted">{item.summary}</span></p>
             ))}
+          </section>
+          <section className="card">
+            <h2>FEG-Entwurf und Fragenkatalog</h2>
+            <p className="muted">Entwurf an den Workspace und Fragen an {FEG_CONTACT.name} ({FEG_CONTACT.email}). Nichts davon wird von selbst verschickt oder in feg.tools abgesendet.</p>
+            <div className="row">
+              <a className="button ghost" href={`/api/tenders/${tender.id}/katalog.eml`}>E-Mail-Entwurf</a>
+              <a className="button ghost" href={`/api/tenders/${tender.id}/katalog.pdf`}>PDF</a>
+              <ApiButton href={`/api/tenders/${tender.id}/feg-entwurf`} label="In feg.tools als Entwurf füllen" ghost />
+            </div>
+            <CatalogForm
+              tenderId={tender.id}
+              suppliers={partner.map((item) => ({ id: item.id, name: item.name }))}
+              requirements={tender.requirements.map((item) => ({ category: item.category, title: item.title }))}
+              initial={answers}
+            />
           </section>
           <section className="card">
             <h2>Anfrage</h2>

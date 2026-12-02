@@ -13,6 +13,7 @@
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
     "import:ted": "tsx scripts/import-ted.ts",
+    "prepare:feg": "tsx scripts/prepare-briefs.ts",
     "import:bund": "tsx scripts/import-bund.ts",
     "demo": "tsx scripts/demo-pipeline.ts",
     "test": "vitest run",

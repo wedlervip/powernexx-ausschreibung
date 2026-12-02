@@ -56,7 +56,10 @@ describe("TED-Abbildung", () => {
     const queries = competitionQueries("2026-12-02");
     expect(queries[0].query).toContain("deadline-receipt-tender-date-lot>=20261202");
     expect(queries[1].query).toContain("deadline-receipt-request-date-lot>=20261202");
-    expect(queries[0].query).toContain("buyer-country=DEU");
+    expect(queries[0].query).toContain("buyer-country IN (");
+    expect(queries[0].query).toContain("DEU");
+    expect(queries[0].query).toContain("FRA");
+    expect(queries[0].query).not.toMatch(/buyer-country=DEU AND/);
   });
 
   it("liest Menge, Frist, Bindefrist und Eignung aus einer Search-Antwort", () => {

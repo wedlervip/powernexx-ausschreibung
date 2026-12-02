@@ -12,6 +12,12 @@ import { enqueue, processNextJob } from "@/lib/jobs/worker";
 import { recalculateTender } from "@/lib/tender/recalculate";
 import { berlinToday } from "@/lib/format";
 import { COMPANY } from "@/lib/company";
+import { catalogEml, catalogPdf, type CatalogAnswers } from "@/lib/feg/catalog";
+import { prepareBrief, saveCatalogAnswers } from "@/lib/feg/prepare";
+import { fillFegDraft } from "@/lib/feg/playwright-draft";
+import type { InquiryPayload } from "@/lib/feg/payload";
+import { redactSecrets } from "@/lib/feg/safety";
+import path from "node:path";
 
 export async function handleApi(method: string, parts: string[], request: Request): Promise<Response> {
   const key = parts.join("/");
@@ -55,6 +61,29 @@ export async function handleApi(method: string, parts: string[], request: Reques
     if (method === "POST" && parts[0] === "tenders" && parts[2] === "score") {
       await recalculateTender(parts[1]);
       return json({ message: "Bewertung aktualisiert." });
+    }
+    if (method === "POST" && parts[0] === "tenders" && parts[2] === "katalog") {
+      const body = await readBody(request);
+      await prepareBrief(parts[1]);
+      const result = await saveCatalogAnswers(parts[1], body as unknown as CatalogAnswers);
+      return json({ message: "Antworten sind eingetragen. Es wurde keine E-Mail versendet.", ...result });
+    }
+    if (method === "GET" && parts[0] === "tenders" && parts[2] === "katalog.eml") {
+      const brief = await loadBrief(parts[1]);
+      return new Response(catalogEml(brief.tender), { headers: { "Content-Type": "message/rfc822; charset=utf-8", "Content-Disposition": "attachment; filename=fragenkatalog.eml" } });
+    }
+    if (method === "GET" && parts[0] === "tenders" && parts[2] === "katalog.pdf") {
+      const brief = await loadBrief(parts[1]);
+      const pdf = await catalogPdf(brief.tender, brief.answers);
+      return new Response(new Uint8Array(pdf), { headers: { "Content-Type": "application/pdf", "Content-Disposition": "attachment; filename=fragenkatalog.pdf" } });
+    }
+    if (method === "POST" && parts[0] === "tenders" && parts[2] === "feg-entwurf") {
+      await prepareBrief(parts[1]);
+      const tender = await prisma.tender.findUnique({ where: { id: parts[1] }, include: { fegBrief: true, points: true } });
+      if (!tender?.fegBrief) return json({ error: "Kein Entwurf." }, 404);
+      const shot = path.join(process.cwd(), "data", "storage", tender.id, "feg-entwurf.png");
+      const draft = await fillFegDraft(tender.fegBrief.inquiry as InquiryPayload, shot);
+      return json({ message: draft.note, ok: draft.ok, submitted: draft.submitted, mode: draft.mode });
     }
     if (method === "POST" && parts[0] === "freigabe" && parts.length === 2) {
       const body = await readBody(request);
@@ -155,12 +184,38 @@ export async function handleApi(method: string, parts: string[], request: Reques
     return json({ error: "Unbekannter Pfad.", path: key }, 404);
   } catch (error) {
     const status = error && typeof error === "object" && "status" in error ? Number((error as { status: number }).status) : 500;
-    return json({ error: error instanceof Error ? error.message : "Fehler." }, status || 500);
+    return json({ error: redactSecrets(error instanceof Error ? error.message : "Fehler.") }, status || 500);
   }
 }
 
 function json(data: unknown, status = 200) {
   return Response.json(data, { status });
+}
+
+async function loadBrief(tenderId: string) {
+  const tender = await prisma.tender.findUnique({
+    where: { id: tenderId },
+    include: { requirements: true, fegBrief: true },
+  });
+  if (!tender) {
+    const error = new Error("Ausschreibung nicht gefunden.") as Error & { status: number };
+    error.status = 404;
+    throw error;
+  }
+  return {
+    tender: {
+      title: tender.title,
+      buyer: tender.buyer,
+      buyerCountry: tender.buyerCountry,
+      energy: tender.energy,
+      deadline: tender.deadline,
+      deadlineTime: tender.deadlineTime,
+      volumeGwh: tender.volumeGwh,
+      noticeUrl: tender.noticeUrl,
+      requirements: tender.requirements.map((item) => ({ category: item.category, title: item.title, snippet: item.snippet })),
+    },
+    answers: (tender.fegBrief?.answers as CatalogAnswers | null) ?? null,
+  };
 }
 
 async function readBody(request: Request): Promise<Record<string, unknown>> {

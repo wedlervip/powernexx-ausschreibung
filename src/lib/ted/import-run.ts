@@ -9,6 +9,7 @@ import { tedSearchAll } from "@/lib/ted/client";
 import { competitionQueries } from "@/lib/ted/queries";
 import { recalculateTender } from "@/lib/tender/recalculate";
 import { dispatchEvent } from "@/lib/notify/dispatch";
+import { prepareIncludedBriefs } from "@/lib/feg/prepare";
 
 export async function loadSupersessions(): Promise<Supersession[]> {
   const file = path.join(process.cwd(), "data", "gesehen.json");
@@ -21,7 +22,7 @@ export async function importTed(day?: string) {
   const byId = new Map<string, TedDraft>();
   const stats: { name: string; query: string; total: number; fetched: number }[] = [];
   for (const query of queries) {
-    const page = await tedSearchAll(query.query, TED_FIELDS);
+    const page = await tedSearchAll(query.query, TED_FIELDS, 12);
     stats.push({ name: query.name, query: query.query, total: page.total, fetched: page.notices.length });
     for (const notice of page.notices) {
       const draft = mapTedNotice(notice, query.name);
@@ -100,8 +101,9 @@ export async function importTed(day?: string) {
     create: { key: "ted.lastImport", value: { at: new Date().toISOString(), stats, created, updated } },
     update: { value: { at: new Date().toISOString(), stats, created, updated } },
   });
+  const briefs = await prepareIncludedBriefs();
   if (created) await dispatchEvent("tender.imported", { created, updated, source: "TED" });
-  return { stats, created, updated, changed, total: byId.size };
+  return { stats, created, updated, changed, total: byId.size, briefs };
 }
 
 function draftData(draft: TedDraft): Prisma.TenderCreateInput {
@@ -110,6 +112,7 @@ function draftData(draft: TedDraft): Prisma.TenderCreateInput {
     source: "TED",
     title: draft.title,
     buyer: draft.buyer,
+    buyerCountry: draft.buyerCountry,
     buyerCity: draft.buyerCity,
     buyerPostcode: draft.buyerPostcode,
     description: draft.description,

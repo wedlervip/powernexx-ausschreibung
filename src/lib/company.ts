@@ -12,3 +12,9 @@ export const COMPANY = {
 };
 
 export const COMPANY_ADDRESS = `${COMPANY.name}, ${COMPANY.person}, ${COMPANY.street}, ${COMPANY.postcode} ${COMPANY.city}`;
+
+export const FEG_CONTACT = {
+  name: "Roman Velovov",
+  email: "rv@feg-energy.de",
+  company: "Future Energy Germany",
+};

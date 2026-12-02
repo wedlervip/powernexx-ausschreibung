@@ -66,6 +66,7 @@ export async function importBund() {
       included: true,
       status: "NEU",
       noticeType: "national",
+      buyerCountry: "DEU",
     };
     const existing = await prisma.tender.findUnique({ where: { source_externalId: { source: "BUND", externalId: detail.externalId } } });
     const row = existing

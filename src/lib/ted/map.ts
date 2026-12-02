@@ -15,6 +15,7 @@ export type TedDraft = {
   source: "TED";
   title: string;
   buyer: string;
+  buyerCountry: string;
   buyerCity: string;
   buyerPostcode: string;
   description: string;
@@ -107,6 +108,7 @@ export function mapTedNotice(raw: Record<string, unknown>, queryName = ""): TedD
     source: "TED",
     title: title || externalId,
     buyer: pickGerman(raw["buyer-name"], "one") || pickGerman(raw["organisation-name-buyer"], "one"),
+    buyerCountry: asStringList(raw["buyer-country"])[0] ?? "",
     buyerCity: pickGerman(raw["buyer-city"], "one"),
     buyerPostcode: asStringList(raw["buyer-post-code"])[0] ?? "",
     description,
@@ -151,6 +153,7 @@ export const TED_FIELDS = [
   "notice-title",
   "title-lot",
   "buyer-name",
+  "buyer-country",
   "organisation-name-buyer",
   "buyer-city",
   "buyer-post-code",

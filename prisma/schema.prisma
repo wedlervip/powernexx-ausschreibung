@@ -14,6 +14,7 @@ model Tender {
   source                String
   title                 String
   buyer                 String    @default("")
+  buyerCountry          String    @default("")
   buyerCity             String    @default("")
   buyerPostcode         String    @default("")
   description           String    @default("")
@@ -67,6 +68,7 @@ model Tender {
   submissions  Submission[]
   events       WatchEvent[]
   runs         PipelineRun[]
+  fegBrief     FegBrief?
 
   @@unique([source, externalId])
   @@index([included, deadline])
@@ -123,6 +125,7 @@ model Supplier {
   channel      String   @default("EMAIL")
   legalForm    String   @default("")
   registerId   String   @default("")
+  commissionNote String @default("")
   active       Boolean  @default(true)
   example      Boolean  @default(true)
   notes        String   @default("")
@@ -362,6 +365,21 @@ model AuditLog {
 model AppSetting {
   key   String @id
   value Json
+}
+
+/// FEG-Entwurf und Fragenkatalog an Roman Velovov. Wird nie von selbst verschickt.
+model FegBrief {
+  id           String   @id @default(cuid())
+  tenderId     String   @unique
+  tender       Tender   @relation(fields: [tenderId], references: [id], onDelete: Cascade)
+  inquiry      Json
+  catalog      Json
+  answers      Json?
+  status       String   @default("OFFEN")
+  emailSubject String   @default("")
+  emailBody    String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 model PipelineRun {
